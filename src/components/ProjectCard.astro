@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { data } = project;
+const num = String(index + 1).padStart(2, '0');
+---
+
+<article
+  class="project-card reveal group flex min-w-0 flex-col"
+  data-category={data.category}
+>
+  <a
+    href={`/projects/${project.id}`}
+    class="block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink focus-visible:ring-offset-4"
+  >
+    <div class="relative aspect-[4/3] w-full overflow-hidden border border-rule bg-surface">
+      {data.coverImage ? (
+        <Image
+          src={data.coverImage}
+          alt={data.coverAlt ?? data.title}
+          widths={[560, 960, 1280]}
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          class:list={[
+            'h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]',
+            data.coverMonochrome && 'grayscale contrast-[1.04]',
+          ]}
+        />
+      ) : (
+        <div class="flex h-full w-full flex-col items-center justify-center p-6 text-center">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none" class="text-rule-strong" aria-hidden="true">
+            <rect x="4" y="4" width="36" height="36" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="4" y1="40" x2="40" y2="4" stroke="currentColor" stroke-width="1" />
+          </svg>
+          <span class="meta-label mt-4 text-ink-faint">Sheet Reserved</span>
+          <span class="mt-1 font-display text-xl italic text-ink-muted">{data.status}</span>
+        </div>
+      )}
+
+      <span class="meta-label absolute top-3 left-3 border border-rule bg-canvas/92 px-2 py-1 text-[10px] text-ink backdrop-blur-sm">
+        {data.sheetNo}
+      </span>
+    </div>
+
+    <div class="mt-4 flex items-baseline justify-between gap-4 border-b border-rule pb-3 transition-colors duration-300 group-hover:border-ink">
+      <div class="flex min-w-0 items-baseline gap-2.5">
+        <span class="meta-label shrink-0 text-ink-faint">{num}</span>
+        <h3 class="truncate font-display text-[1.5rem] leading-tight font-normal text-ink">
+          {data.title}
+        </h3>
+      </div>
+      <span class="meta-label shrink-0 text-ink-faint">{data.category}</span>
+    </div>
+
+    <div class="mt-2.5 flex items-center justify-between gap-4 text-[13px] text-ink-muted">
+      <span class="truncate">{data.studio} · {data.location}</span>
+      <span class="meta-label shrink-0 whitespace-nowrap text-[10px] text-ink-faint">{data.status}</span>
+    </div>
+  </a>
+</article>

@@ -1,0 +1,175 @@
+---
+import { PROFILE } from '@/data/profile';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`);
+---
+
+<header class="sticky top-0 z-40 border-b border-rule bg-canvas/94 backdrop-blur-md">
+  <div class="arch-container flex h-16 items-center justify-between md:h-[68px]">
+    <!-- Monogram & Name -->
+    <a
+      href="/"
+      class="group inline-flex items-center gap-3 text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink"
+      aria-label={`${PROFILE.name} — Home`}
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        class="shrink-0 transition-transform duration-500 ease-out group-hover:rotate-90"
+        aria-hidden="true"
+      >
+        <rect x="2.5" y="2.5" width="19" height="19" stroke="currentColor" stroke-width="1.35" />
+        <line x1="2.5" y1="21.5" x2="21.5" y2="2.5" stroke="currentColor" stroke-width="1.35" />
+      </svg>
+      <span class="text-[12.5px] font-medium tracking-[0.18em] uppercase">{PROFILE.name}</span>
+    </a>
+
+    <!-- Desktop Nav + Drafting Grid Toggle -->
+    <div class="hidden items-center gap-8 md:flex">
+      <nav class="flex items-center gap-8" aria-label="Primary navigation">
+        {PROFILE.nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'editorial-link meta-label transition-colors duration-200',
+              isActive(item.href) ? 'text-ink font-medium' : 'text-ink-faint hover:text-ink',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <span class="h-3.5 w-px bg-rule" aria-hidden="true"></span>
+
+      <!-- Module #6: Drafting Grid Overlay Toggle -->
+      <button
+        type="button"
+        data-grid-toggle
+        aria-pressed="false"
+        title="Toggle subtle architectural drafting grid overlay"
+        class="meta-label inline-flex cursor-pointer items-center gap-2 border border-rule px-2.5 py-1.5 text-ink-muted transition-colors hover:border-ink hover:text-ink"
+      >
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M0 4H12M0 8H12M4 0V12M8 0V12" stroke="currentColor" stroke-width="1" />
+        </svg>
+        <span data-grid-label>Grid</span>
+      </button>
+    </div>
+
+    <!-- Mobile Controls -->
+    <div class="flex items-center gap-3 md:hidden">
+      <button
+        type="button"
+        data-grid-toggle
+        aria-pressed="false"
+        aria-label="Toggle drafting grid overlay"
+        class="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-rule text-ink-muted"
+      >
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M0 4H12M0 8H12M4 0V12M8 0V12" stroke="currentColor" stroke-width="1" />
+        </svg>
+      </button>
+
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        class="inline-flex h-9 w-9 cursor-pointer items-center justify-end text-ink"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span class="flex w-5 flex-col items-end gap-[5px]">
+          <span class="h-px w-5 bg-current transition-transform duration-300" data-bar-top></span>
+          <span class="h-px w-3.5 bg-current transition-all duration-300" data-bar-bottom></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu" class="hidden border-t border-rule bg-canvas md:hidden">
+    <div class="arch-container py-6">
+      <nav class="flex flex-col divide-y divide-rule" aria-label="Mobile navigation">
+        {PROFILE.nav.map((item, idx) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class="flex items-baseline justify-between py-4 text-ink"
+          >
+            <span class="font-display text-3xl font-normal">{item.label}</span>
+            <span class="meta-label text-ink-faint">0{idx + 1}</span>
+          </a>
+        ))}
+      </nav>
+      <p class="mt-6 border-t border-rule pt-4 meta-label text-ink-faint">
+        {PROFILE.department} · {PROFILE.institution}
+      </p>
+    </div>
+  </div>
+</header>
+
+<script>
+  function syncGridButtons(active: boolean) {
+    document.querySelectorAll<HTMLButtonElement>('[data-grid-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('bg-ink', active);
+      btn.classList.toggle('text-canvas', active);
+      btn.classList.toggle('border-ink', active);
+      btn.classList.toggle('hover:text-canvas', active);
+      btn.classList.toggle('text-ink-muted', !active);
+      btn.classList.toggle('border-rule', !active);
+      btn.classList.toggle('hover:text-ink', !active);
+      const label = btn.querySelector('[data-grid-label]');
+      if (label) label.textContent = active ? 'Grid On' : 'Grid';
+    });
+  }
+
+  function initHeader() {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const menu = document.getElementById('mobile-menu');
+    const barTop = toggle?.querySelector<HTMLElement>('[data-bar-top]');
+    const barBottom = toggle?.querySelector<HTMLElement>('[data-bar-bottom]');
+
+    const setMenuOpen = (open: boolean) => {
+      if (!toggle || !menu) return;
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('hidden', !open);
+      if (barTop && barBottom) {
+        barTop.style.transform = open ? 'translateY(3px) rotate(45deg)' : '';
+        barBottom.style.width = open ? '1.25rem' : '';
+        barBottom.style.transform = open ? 'translateY(-3px) rotate(-45deg)' : '';
+      }
+    };
+
+    toggle?.addEventListener('click', () => {
+      setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    menu?.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+
+    const isActive = document.documentElement.classList.contains('drafting-grid');
+    syncGridButtons(isActive);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-grid-toggle]').forEach((btn) => {
+      btn.onclick = () => {
+        const next = !document.documentElement.classList.contains('drafting-grid');
+        document.documentElement.classList.toggle('drafting-grid', next);
+        try {
+          localStorage.setItem('nfr-drafting-grid', next ? 'on' : 'off');
+        } catch {}
+        syncGridButtons(next);
+      };
+    });
+  }
+
+  initHeader();
+  document.addEventListener('astro:page-load', initHeader);
+</script>

@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { data } = project;
+const num = String(index + 1).padStart(2, '0');
+---
+
+<tr
+  class="project-list-row group border-b border-rule transition-colors duration-200 hover:bg-surface/80"
+  data-category={data.category}
+>
+  <td class="py-4 pr-4 pl-2 align-middle">
+    <a href={`/projects/${project.id}`} class="meta-label block text-ink-faint group-hover:text-ink">
+      {data.sheetNo}
+    </a>
+  </td>
+  <td class="py-4 pr-4 align-middle">
+    <a href={`/projects/${project.id}`} class="flex items-center gap-4">
+      <div class="hidden h-12 w-16 shrink-0 overflow-hidden border border-rule bg-surface sm:block">
+        {data.coverImage ? (
+          <Image
+            src={data.coverImage}
+            alt={data.coverAlt ?? data.title}
+            width={160}
+            height={120}
+            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div class="flex h-full w-full items-center justify-center text-[10px] font-mono text-ink-faint">
+            {num}
+          </div>
+        )}
+      </div>
+      <span class="font-display text-2xl font-normal text-ink transition-transform duration-300 group-hover:translate-x-1">
+        {data.title}
+      </span>
+    </a>
+  </td>
+  <td class="hidden py-4 pr-4 align-middle text-sm text-ink-muted md:table-cell">
+    <a href={`/projects/${project.id}`} class="block">{data.location}</a>
+  </td>
+  <td class="hidden py-4 pr-4 align-middle lg:table-cell">
+    <a href={`/projects/${project.id}`} class="meta-label block text-ink-faint">{data.category}</a>
+  </td>
+  <td class="hidden py-4 pr-4 align-middle sm:table-cell">
+    <a href={`/projects/${project.id}`} class="meta-label block text-ink-faint">{data.studio}</a>
+  </td>
+  <td class="py-4 pr-2 text-right align-middle">
+    <a href={`/projects/${project.id}`} class="meta-label inline-flex items-center gap-2 text-ink">
+      <span>{data.status}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </td>
+</tr>

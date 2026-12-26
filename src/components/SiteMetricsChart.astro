@@ -1,0 +1,64 @@
+---
+// Module #4: Site Coverage, Open Space, Green Area & FAR Visualization (Community Club, Page 6)
+const metrics = [
+  { label: 'Max Ground Coverage', pct: 40, area: '14,358 m²', barClass: 'bg-ink' },
+  { label: 'Mandatory Open Space', pct: 60, area: '21,537 m²', barClass: 'bg-ink-muted' },
+  { label: 'Mandatory Sizable Green', pct: 30, area: '10,768.5 m²', barClass: 'bg-ink-soft' },
+  { label: 'Additional Ground Coverage', pct: 30, area: '10,768.5 m²', barClass: 'bg-ink-faint' },
+];
+---
+
+<div class="border border-rule bg-surface/50 p-6 md:p-8" data-site-metrics>
+  <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-4">
+    <div>
+      <p class="meta-label text-ink">Site Coverage &amp; FAR Analysis</p>
+      <p class="mt-1 text-sm text-ink-muted">Purbachal plot allowances (from studio analysis sheet)</p>
+    </div>
+    <div class="flex items-baseline gap-6">
+      <div>
+        <span class="meta-label block text-ink-faint">FAR</span>
+        <span class="font-display text-3xl leading-none font-normal text-ink">6.5</span>
+      </div>
+      <div>
+        <span class="meta-label block text-ink-faint">Total Build Area</span>
+        <span class="font-display text-3xl leading-none font-normal text-ink">233,317.5 m²</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stacked 40 / 60 site split bar -->
+  <div class="mt-6">
+    <div class="mb-2 flex justify-between">
+      <span class="meta-label text-ink">Built Footprint · 40%</span>
+      <span class="meta-label text-ink-muted">Open Space · 60%</span>
+    </div>
+    <div class="flex h-3 w-full overflow-hidden border border-ink/15 bg-canvas">
+      <div class="h-full bg-ink transition-all duration-700" style="width: 40%" title="Max Ground Coverage: 40%"></div>
+      <div class="h-full bg-surface-deep transition-all duration-700" style="width: 60%" title="Mandatory Open Space: 60%"></div>
+    </div>
+  </div>
+
+  <!-- Individual horizontal ratio bars -->
+  <div class="mt-7 grid gap-5 sm:grid-cols-2">
+    {metrics.map((m) => (
+      <div class="space-y-2">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="text-sm text-ink">{m.label}</span>
+          <span class="meta-label text-ink-faint">{m.pct}% · {m.area}</span>
+        </div>
+        <div class="h-1.5 w-full bg-surface-deep">
+          <div
+            class:list={['h-full transition-all duration-700 ease-out', m.barClass]}
+            style={`width: ${m.pct}%`}
+          ></div>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="mt-7 flex flex-wrap gap-x-8 gap-y-2 border-t border-rule pt-4">
+    <span class="meta-label text-ink-faint">Site B Reference: 8.88 acres</span>
+    <span class="meta-label text-ink-faint">Site C Reference: 7.85 acres</span>
+    <span class="meta-label text-ink-faint">Soil: Predominantly sandy · Flat topography</span>
+  </div>
+</div>

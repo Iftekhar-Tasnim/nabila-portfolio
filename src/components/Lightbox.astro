@@ -1,0 +1,167 @@
+---
+// Module #2: Full-screen zoomable architectural Lightbox with keyboard navigation
+---
+
+<dialog
+  id="arch-lightbox"
+  class="fixed inset-0 z-50 m-0 h-screen max-h-screen w-screen max-w-full bg-canvas/98 p-4 text-ink backdrop:bg-transparent md:p-8"
+  aria-label="Architectural drawing viewer"
+>
+  <div class="flex h-full w-full flex-col justify-between gap-4">
+    <!-- Top bar -->
+    <div class="flex items-center justify-between border-b border-rule pb-3">
+      <div class="flex items-center gap-4">
+        <span id="lb-counter" class="meta-label text-ink">01 / 01</span>
+        <span class="hidden meta-label text-ink-faint sm:inline">← → Navigate · Z Zoom · Esc Close</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="lb-zoom"
+          type="button"
+          aria-pressed="false"
+          class="meta-label cursor-pointer border border-rule px-3 py-1.5 text-ink transition-colors hover:border-ink"
+        >
+          Zoom 2×
+        </button>
+        <button
+          id="lb-close"
+          type="button"
+          class="meta-label cursor-pointer border border-ink bg-ink px-3.5 py-1.5 text-canvas transition-colors hover:bg-canvas hover:text-ink"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage -->
+    <div class="relative flex min-h-0 flex-1 items-center justify-center gap-2">
+      <button
+        id="lb-prev"
+        type="button"
+        aria-label="Previous drawing"
+        class="hidden h-12 w-12 shrink-0 cursor-pointer items-center justify-center border border-rule text-ink transition-colors hover:border-ink md:flex"
+      >
+        ←
+      </button>
+
+      <div
+        id="lb-scroll"
+        class="flex h-full min-h-0 flex-1 items-center justify-center overflow-auto border border-rule bg-surface/60 p-4"
+      >
+        <img
+          id="lb-image"
+          src=""
+          alt=""
+          class="max-h-full max-w-full cursor-zoom-in object-contain transition-transform duration-300 select-none"
+        />
+      </div>
+
+      <button
+        id="lb-next"
+        type="button"
+        aria-label="Next drawing"
+        class="hidden h-12 w-12 shrink-0 cursor-pointer items-center justify-center border border-rule text-ink transition-colors hover:border-ink md:flex"
+      >
+        →
+      </button>
+    </div>
+
+    <!-- Caption bar -->
+    <div class="flex items-center justify-between gap-4 border-t border-rule pt-3">
+      <p id="lb-caption" class="text-sm text-ink-muted"></p>
+      <div class="flex items-center gap-2 md:hidden">
+        <button id="lb-prev-m" type="button" class="meta-label border border-rule px-3 py-1.5 text-ink">← Prev</button>
+        <button id="lb-next-m" type="button" class="meta-label border border-rule px-3 py-1.5 text-ink">Next →</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  function initLightbox() {
+    const dialog = document.getElementById('arch-lightbox') as HTMLDialogElement | null;
+    if (!dialog) return;
+
+    const triggers = Array.from(document.querySelectorAll<HTMLElement>('[data-lightbox-src]'));
+    if (!triggers.length) return;
+
+    const imgEl = document.getElementById('lb-image') as HTMLImageElement | null;
+    const captionEl = document.getElementById('lb-caption');
+    const counterEl = document.getElementById('lb-counter');
+    const closeBtn = document.getElementById('lb-close');
+    const zoomBtn = document.getElementById('lb-zoom');
+    const prevBtns = [document.getElementById('lb-prev'), document.getElementById('lb-prev-m')];
+    const nextBtns = [document.getElementById('lb-next'), document.getElementById('lb-next-m')];
+
+    let activeIndex = 0;
+    let zoomed = false;
+
+    const setZoom = (next: boolean) => {
+      zoomed = next;
+      if (!imgEl || !zoomBtn) return;
+      zoomBtn.setAttribute('aria-pressed', String(zoomed));
+      zoomBtn.textContent = zoomed ? 'Fit View' : 'Zoom 2×';
+      if (zoomed) {
+        imgEl.classList.remove('max-h-full', 'max-w-full', 'cursor-zoom-in');
+        imgEl.classList.add('w-[180%]', 'max-w-none', 'cursor-zoom-out');
+      } else {
+        imgEl.classList.add('max-h-full', 'max-w-full', 'cursor-zoom-in');
+        imgEl.classList.remove('w-[180%]', 'max-w-none', 'cursor-zoom-out');
+      }
+    };
+
+    const render = (index: number) => {
+      activeIndex = (index + triggers.length) % triggers.length;
+      const el = triggers[activeIndex];
+      if (!imgEl || !el) return;
+      setZoom(false);
+      imgEl.src = el.dataset.lightboxSrc || '';
+      imgEl.alt = el.dataset.lightboxAlt || '';
+      if (captionEl) captionEl.textContent = el.dataset.lightboxCaption || '';
+      if (counterEl) {
+        counterEl.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(
+          triggers.length
+        ).padStart(2, '0')}`;
+      }
+    };
+
+    triggers.forEach((trigger, i) => {
+      trigger.onclick = () => {
+        render(i);
+        dialog.showModal();
+        document.body.style.overflow = 'hidden';
+      };
+    });
+
+    const close = () => {
+      setZoom(false);
+      dialog.close();
+      document.body.style.overflow = '';
+    };
+
+    if (closeBtn) closeBtn.onclick = close;
+    if (zoomBtn) zoomBtn.onclick = () => setZoom(!zoomed);
+    if (imgEl) imgEl.onclick = () => setZoom(!zoomed);
+    prevBtns.forEach((b) => {
+      if (b) b.onclick = () => render(activeIndex - 1);
+    });
+    nextBtns.forEach((b) => {
+      if (b) b.onclick = () => render(activeIndex + 1);
+    });
+
+    dialog.addEventListener('close', () => {
+      setZoom(false);
+      document.body.style.overflow = '';
+    });
+
+    dialog.onkeydown = (e) => {
+      if (e.key === 'ArrowLeft') render(activeIndex - 1);
+      if (e.key === 'ArrowRight') render(activeIndex + 1);
+      if (e.key.toLowerCase() === 'z') setZoom(!zoomed);
+    };
+  }
+
+  initLightbox();
+  document.addEventListener('astro:page-load', initLightbox);
+</script>

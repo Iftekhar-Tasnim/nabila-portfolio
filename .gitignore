@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.vercel/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local source assets & personal notes (never committed)
+raw_assets/
+PORTFOLIO_DATA.md

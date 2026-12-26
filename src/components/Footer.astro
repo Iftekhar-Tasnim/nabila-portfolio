@@ -1,0 +1,58 @@
+---
+import { PROFILE } from '@/data/profile';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="relative z-10 border-t border-rule bg-surface/65">
+  <div class="arch-container py-14 md:py-16">
+    <div class="grid gap-10 md:grid-cols-12 md:items-start">
+      <div class="md:col-span-5">
+        <p class="text-[12.5px] font-medium tracking-[0.18em] text-ink uppercase">
+          {PROFILE.name}
+        </p>
+        <p class="mt-2.5 max-w-sm text-sm leading-relaxed text-ink-muted">
+          {PROFILE.department} · {PROFILE.institution}<br />
+          {PROFILE.location}
+        </p>
+        <p class="mt-3 meta-label text-ink-faint">ID {PROFILE.studentId} · {PROFILE.studioTag}</p>
+      </div>
+
+      <div class="md:col-span-3 md:col-start-7">
+        <p class="meta-label mb-3 text-ink-faint">Archive</p>
+        <ul class="space-y-2 text-sm text-ink-soft">
+          <li><a href="/" class="editorial-link hover:text-ink">Overview</a></li>
+          {PROFILE.nav.map((item) => (
+            <li><a href={item.href} class="editorial-link hover:text-ink">{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <p class="meta-label mb-3 text-ink-faint">Studios</p>
+        <ul class="space-y-2 text-sm text-ink-soft">
+          <li>
+            <a href="/projects/flagship-store" class="editorial-link hover:text-ink">
+              01 Flagship Store
+            </a>
+          </li>
+          <li>
+            <a href="/projects/community-club-event-center" class="editorial-link hover:text-ink">
+              02 Community Club &amp; Event Center
+            </a>
+          </li>
+          <li>
+            <a href="/projects/high-rise-studio" class="editorial-link hover:text-ink">
+              03 High-Rise Studio (Upcoming)
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-2 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <p class="meta-label text-ink-faint">© {year} {PROFILE.name}. Academic Architecture Portfolio.</p>
+      <p class="meta-label text-ink-faint">Monochrome Edition · Sheet 00</p>
+    </div>
+  </div>
+</footer>

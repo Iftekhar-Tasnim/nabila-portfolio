@@ -1,0 +1,141 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+export interface DrawingTab {
+  id: string;
+  label: string;
+  scale?: string;
+  caption: string;
+  image: ImageMetadata;
+  alt: string;
+  monochrome?: boolean;
+  legend?: { num: string; label: string }[];
+}
+
+interface Props {
+  groupId: string;
+  title?: string;
+  items: DrawingTab[];
+}
+
+const { groupId, title = 'Technical Drawings', items } = Astro.props;
+---
+
+<!-- Module #2: Floor Plan / Section Switcher connected to zoomable Lightbox -->
+<div class="drawing-switcher" data-switcher={groupId}>
+  <div class="flex flex-col gap-5 border-b border-rule pb-5 md:flex-row md:items-end md:justify-between">
+    <div>
+      <p class="meta-label mb-2 text-ink-faint">{title}</p>
+      <div class="flex flex-wrap gap-2" role="tablist" aria-label={title}>
+        {items.map((item, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${groupId}-${item.id}`}
+            aria-controls={`panel-${groupId}-${item.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-switch-tab={item.id}
+            class:list={[
+              'meta-label cursor-pointer border px-3.5 py-2 transition-colors duration-200',
+              idx === 0
+                ? 'border-ink bg-ink text-canvas'
+                : 'border-rule bg-canvas text-ink-muted hover:border-ink hover:text-ink',
+            ]}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </div>
+    <span class="meta-label text-ink-faint">Click plate to enlarge &amp; inspect</span>
+  </div>
+
+  <div class="mt-6">
+    {items.map((item, idx) => (
+      <div
+        id={`panel-${groupId}-${item.id}`}
+        role="tabpanel"
+        aria-labelledby={`tab-${groupId}-${item.id}`}
+        data-switch-panel={item.id}
+        class:list={[idx !== 0 && 'hidden']}
+      >
+        <div class:list={['grid gap-8', item.legend?.length ? 'lg:grid-cols-12 lg:items-start' : '']}>
+          <div class:list={[item.legend?.length ? 'lg:col-span-9' : '']}>
+            <button
+              type="button"
+              class="group block w-full cursor-zoom-in border border-rule bg-surface p-4 text-left transition-colors hover:border-ink/40 md:p-8 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink"
+              data-lightbox-src={item.image.src}
+              data-lightbox-alt={item.alt}
+              data-lightbox-caption={`${item.label}${item.scale ? ` · ${item.scale}` : ''} — ${item.caption}`}
+            >
+              <div class="flex max-h-[68vh] min-h-[260px] items-center justify-center overflow-hidden bg-canvas p-3 md:p-6">
+                <Image
+                  src={item.image}
+                  alt={item.alt}
+                  widths={[640, 1100, 1600]}
+                  sizes="(max-width: 1024px) 100vw, 75vw"
+                  class:list={[
+                    'max-h-[60vh] w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-[1.015]',
+                    item.monochrome && 'grayscale contrast-[1.05]',
+                  ]}
+                />
+              </div>
+            </button>
+
+            <div class="mt-3 flex flex-wrap items-baseline justify-between gap-4 border-t border-rule pt-3">
+              <p class="text-sm text-ink-muted">{item.caption}</p>
+              {item.scale && <span class="meta-label text-ink-faint">{item.scale}</span>}
+            </div>
+          </div>
+
+          {item.legend && item.legend.length > 0 && (
+            <aside class="border border-rule bg-surface/60 p-5 lg:col-span-3">
+              <p class="meta-label mb-4 border-b border-rule pb-2.5 text-ink">Drawing Legend</p>
+              <ol class="space-y-2.5 text-sm text-ink-soft">
+                {item.legend.map((entry) => (
+                  <li class="flex items-baseline gap-3">
+                    <span class="meta-label w-5 shrink-0 text-ink-faint">{entry.num}</span>
+                    <span>{entry.label}</span>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+          )}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  function initSwitchers() {
+    document.querySelectorAll<HTMLElement>('[data-switcher]').forEach((root) => {
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-switch-tab]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-switch-panel]'));
+
+      tabs.forEach((tab) => {
+        tab.onclick = () => {
+          const target = tab.dataset.switchTab;
+          tabs.forEach((t) => {
+            const active = t.dataset.switchTab === target;
+            t.setAttribute('aria-selected', String(active));
+            t.classList.toggle('border-ink', active);
+            t.classList.toggle('bg-ink', active);
+            t.classList.toggle('text-canvas', active);
+            t.classList.toggle('border-rule', !active);
+            t.classList.toggle('bg-canvas', !active);
+            t.classList.toggle('text-ink-muted', !active);
+          });
+
+          panels.forEach((p) => {
+            p.classList.toggle('hidden', p.dataset.switchPanel !== target);
+          });
+        };
+      });
+    });
+  }
+
+  initSwitchers();
+  document.addEventListener('astro:page-load', initSwitchers);
+</script>

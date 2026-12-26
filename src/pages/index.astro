@@ -1,0 +1,298 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import ProjectIndexRow from '@/components/ProjectIndexRow.astro';
+import coverAxo from '@/assets/images/projects/community-club/cover-axo.png';
+import portraitImg from '@/assets/images/profile/nabila.jpeg';
+import { CATEGORIES, PROFILE } from '@/data/profile';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout>
+  <!-- Editorial Minimal Gallery Hero -->
+  <section class="border-b border-rule">
+    <div class="arch-container">
+      <div class="grid min-h-[78vh] gap-10 py-10 md:grid-cols-12 md:items-stretch md:gap-12 md:py-14">
+        <!-- Left: Monochrome Typography -->
+        <div class="flex flex-col justify-between gap-10 md:col-span-6 md:py-4">
+          <div class="flex items-center gap-3">
+            <span class="h-px w-8 bg-ink" aria-hidden="true"></span>
+            <span class="meta-label text-ink">
+              {PROFILE.department} · {PROFILE.institution}
+            </span>
+          </div>
+
+          <div>
+            <h1 class="font-display text-[clamp(3.2rem,6.8vw,6rem)] leading-[0.94] font-normal tracking-[-0.025em] text-ink">
+              {PROFILE.name}
+            </h1>
+            <p class="mt-6 max-w-md text-[15.5px] leading-relaxed text-ink-muted">
+              {PROFILE.tagline}
+            </p>
+
+            <div class="mt-9 flex flex-wrap items-center gap-5">
+              <a
+                href="/projects"
+                class="meta-label inline-flex items-center gap-2.5 border border-ink bg-ink px-6 py-3.5 text-canvas transition-colors duration-300 hover:bg-canvas hover:text-ink"
+              >
+                <span>Explore Works</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="/about" class="editorial-link meta-label text-ink">
+                Curriculum Vitae
+              </a>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4">
+            <span class="meta-label text-ink-faint">{PROFILE.studioTag}</span>
+            <span class="meta-label text-ink-faint">{PROFILE.location}</span>
+          </div>
+        </div>
+
+        <!-- Right: High-Contrast Exploded Axonometric Gallery Plate -->
+        <div class="flex items-center justify-center md:col-span-6">
+          <a
+            href="/projects/community-club-event-center"
+            class="group relative flex h-full w-full items-center justify-center overflow-hidden border border-rule bg-surface p-6 transition-colors hover:border-ink/40 md:p-10"
+            aria-label="Inspect Community Club & Event Center exploded axonometric"
+          >
+            <Image
+              src={coverAxo}
+              alt="Exploded axonometric line drawing of the Community Club & Event Center showing stacked floor slabs, courtyard pond, and auditorium volume"
+              widths={[560, 960, 1280]}
+              sizes="(max-width: 768px) 92vw, 46vw"
+              loading="eager"
+              fetchpriority="high"
+              class="max-h-[68vh] w-auto max-w-full object-contain transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+            />
+            <div class="pointer-events-none absolute right-4 bottom-4 left-4 flex items-center justify-between border-t border-ink/10 pt-2.5">
+              <span class="meta-label text-[10px] text-ink-muted">Plate A-02 · Exploded Axonometric</span>
+              <span class="meta-label text-[10px] text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                Open Sheet →
+              </span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Academic Ledger Strip -->
+  <section class="border-b border-rule bg-surface/50">
+    <div class="arch-container">
+      <dl class="grid grid-cols-2 divide-y divide-rule md:grid-cols-4 md:divide-x md:divide-y-0">
+        {PROFILE.metrics.map((metric) => (
+          <div class="flex flex-col gap-1.5 py-7 md:px-6 md:first:pl-0 md:last:pr-0">
+            <dt class="font-display text-4xl leading-none font-normal text-ink md:text-[2.75rem]">
+              {metric.value}
+            </dt>
+            <dd class="meta-label text-ink-faint">{metric.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Selected Studio Works (Module #3: Filter + Plates/Index Toggle) -->
+  <section class="py-20 md:py-24" id="selected-works">
+    <div class="arch-container">
+      <div class="flex flex-col gap-7 border-b border-rule pb-7 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="meta-label mb-2 text-ink-faint">01 / Selected Index</p>
+          <h2 class="font-display text-[clamp(2.2rem,4vw,3.3rem)] leading-[1.04] font-normal text-ink">
+            Studio Works
+          </h2>
+        </div>
+
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between lg:gap-9">
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2" role="tablist" aria-label="Filter projects by typology">
+            {CATEGORIES.map((cat, idx) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-filter-btn={cat}
+                class:list={[
+                  'meta-label cursor-pointer border-b pb-1 transition-colors duration-200',
+                  idx === 0
+                    ? 'border-ink text-ink font-medium'
+                    : 'border-transparent text-ink-faint hover:text-ink',
+                ]}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div class="flex items-center gap-0.5 self-start border border-rule p-0.5 sm:self-auto" role="group" aria-label="Switch archive view">
+            <button
+              type="button"
+              data-view-btn="grid"
+              aria-pressed="true"
+              class="meta-label cursor-pointer bg-ink px-3 py-1.5 text-canvas transition-colors"
+            >
+              Plates
+            </button>
+            <button
+              type="button"
+              data-view-btn="list"
+              aria-pressed="false"
+              class="meta-label cursor-pointer px-3 py-1.5 text-ink-muted transition-colors hover:text-ink"
+            >
+              Index
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plates Grid -->
+      <div id="projects-grid-view" class="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project, idx) => (
+          <ProjectCard project={project} index={idx} />
+        ))}
+      </div>
+
+      <!-- Drawing Index Table -->
+      <div id="projects-list-view" class="mt-2 hidden overflow-x-auto">
+        <table class="w-full min-w-[340px] border-collapse text-left">
+          <thead>
+            <tr class="border-b border-ink/30">
+              <th class="meta-label py-3.5 pr-4 pl-2 font-normal text-ink-faint">Sheet</th>
+              <th class="meta-label py-3.5 pr-4 font-normal text-ink-faint">Project</th>
+              <th class="meta-label hidden py-3.5 pr-4 font-normal text-ink-faint md:table-cell">Location</th>
+              <th class="meta-label hidden py-3.5 pr-4 font-normal text-ink-faint lg:table-cell">Typology</th>
+              <th class="meta-label hidden py-3.5 pr-4 font-normal text-ink-faint sm:table-cell">Studio</th>
+              <th class="meta-label py-3.5 pr-2 text-right font-normal text-ink-faint">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {projects.map((project, idx) => (
+              <ProjectIndexRow project={project} index={idx} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p id="projects-empty" class="hidden py-16 text-center font-display text-2xl text-ink-muted">
+        No sheets in this category yet.
+      </p>
+    </div>
+  </section>
+
+  <!-- Academic Profile Preview -->
+  <section class="border-t border-rule bg-surface/55 py-20 md:py-24">
+    <div class="arch-container">
+      <div class="grid gap-12 md:grid-cols-12 md:items-center">
+        <div class="reveal md:col-span-4">
+          <div class="aspect-[4/5] overflow-hidden border border-rule bg-canvas p-2">
+            <Image
+              src={portraitImg}
+              alt={PROFILE.name}
+              widths={[400, 720]}
+              sizes="(max-width: 768px) 88vw, 30vw"
+              class="h-full w-full object-cover object-top grayscale contrast-[1.03] transition-all duration-700 hover:grayscale-0"
+            />
+          </div>
+        </div>
+
+        <div class="reveal md:col-span-7 md:col-start-6">
+          <p class="meta-label mb-3 text-ink-faint">02 / Profile</p>
+          <h2 class="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.08] font-normal text-ink">
+            Architecture grounded in site memory, environmental response, and drawing.
+          </h2>
+          <p class="mt-5 max-w-2xl text-[15.5px] leading-[1.75] text-ink-muted">
+            {PROFILE.shortBio}
+          </p>
+
+          <div class="mt-8 grid gap-4 border-t border-rule pt-6 sm:grid-cols-2">
+            <div>
+              <span class="meta-label block text-ink-faint">Current Standing</span>
+              <span class="mt-1 block text-sm text-ink">Year 3 · Design Complex Studio Completed</span>
+            </div>
+            <div>
+              <span class="meta-label block text-ink-faint">Supplementary Study</span>
+              <span class="mt-1 block text-sm text-ink">Coursera · Design &amp; Renewable Energy</span>
+            </div>
+          </div>
+
+          <div class="mt-9 flex flex-wrap items-center gap-6">
+            <a
+              href="/about"
+              class="meta-label inline-flex items-center gap-2.5 border border-ink px-5 py-3 text-ink transition-colors hover:bg-ink hover:text-canvas"
+            >
+              <span>Full Academic CV</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/contact" class="editorial-link meta-label text-ink-muted hover:text-ink">
+              Contact &amp; Inquiries
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initArchiveControls() {
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+    const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
+    const gridView = document.getElementById('projects-grid-view');
+    const listView = document.getElementById('projects-list-view');
+    const emptyEl = document.getElementById('projects-empty');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.project-card'));
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('.project-list-row'));
+
+    if (!filterBtns.length && !viewBtns.length) return;
+
+    const applyFilter = (cat: string) => {
+      let visible = 0;
+      cards.forEach((c) => {
+        const show = cat === 'All' || c.dataset.category === cat;
+        c.classList.toggle('hidden', !show);
+        if (show) visible++;
+      });
+      rows.forEach((r) => {
+        const show = cat === 'All' || r.dataset.category === cat;
+        r.classList.toggle('hidden', !show);
+      });
+      emptyEl?.classList.toggle('hidden', visible > 0);
+      filterBtns.forEach((b) => {
+        const active = b.dataset.filterBtn === cat;
+        b.setAttribute('aria-selected', String(active));
+        b.classList.toggle('border-ink', active);
+        b.classList.toggle('text-ink', active);
+        b.classList.toggle('font-medium', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-ink-faint', !active);
+      });
+    };
+
+    const applyView = (view: string) => {
+      const isList = view === 'list';
+      gridView?.classList.toggle('hidden', isList);
+      listView?.classList.toggle('hidden', !isList);
+      viewBtns.forEach((b) => {
+        const active = b.dataset.viewBtn === view;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('bg-ink', active);
+        b.classList.toggle('text-canvas', active);
+        b.classList.toggle('text-ink-muted', !active);
+      });
+    };
+
+    filterBtns.forEach((b) => {
+      b.onclick = () => applyFilter(b.dataset.filterBtn || 'All');
+    });
+    viewBtns.forEach((b) => {
+      b.onclick = () => applyView(b.dataset.viewBtn || 'grid');
+    });
+  }
+
+  initArchiveControls();
+  document.addEventListener('astro:page-load', initArchiveControls);
+</script>

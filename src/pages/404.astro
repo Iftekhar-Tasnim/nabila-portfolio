@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Sheet Not Found">
+  <section class="flex min-h-[65vh] items-center py-20">
+    <div class="arch-container">
+      <p class="meta-label mb-3 text-ink-faint">Error 404</p>
+      <h1 class="font-display text-[clamp(3rem,7vw,5rem)] leading-[0.98] font-normal text-ink">
+        Sheet not found.
+      </h1>
+      <p class="mt-4 max-w-md text-[15px] text-ink-muted">
+        The requested drawing sheet does not exist or has been relocated.
+      </p>
+      <a
+        href="/"
+        class="meta-label mt-8 inline-flex items-center gap-2.5 border border-ink bg-ink px-6 py-3.5 text-canvas transition-colors hover:bg-canvas hover:text-ink"
+      >
+        <span>Return Home</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

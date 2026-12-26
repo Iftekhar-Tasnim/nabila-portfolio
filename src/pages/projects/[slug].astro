@@ -1,0 +1,476 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DayNightSlider from '@/components/DayNightSlider.astro';
+import DrawingSwitcher from '@/components/DrawingSwitcher.astro';
+import SiteMetricsChart from '@/components/SiteMetricsChart.astro';
+import ProcessStepper from '@/components/ProcessStepper.astro';
+import Lightbox from '@/components/Lightbox.astro';
+
+// Flagship Store plates
+import fsDay from '@/assets/images/projects/flagship-store/day-render.jpg';
+import fsNight from '@/assets/images/projects/flagship-store/night-render.jpg';
+import fsModel from '@/assets/images/projects/flagship-store/physical-model.jpg';
+import fsIso from '@/assets/images/projects/flagship-store/isometric-model.jpg';
+import fsPlan from '@/assets/images/projects/flagship-store/ground-plan.png';
+import fsSecAA from '@/assets/images/projects/flagship-store/section-aa.png';
+import fsSecBB from '@/assets/images/projects/flagship-store/section-bb.png';
+import fsWall from '@/assets/images/projects/flagship-store/wall-sections.png';
+
+// Community Club & Event Center plates
+import ccAerial from '@/assets/images/projects/community-club/aerial-render.jpg';
+import ccCoverAxo from '@/assets/images/projects/community-club/cover-axo.png';
+import ccSiteMap from '@/assets/images/projects/community-club/site-map.png';
+import ccSiteContext from '@/assets/images/projects/community-club/site-context.png';
+import ccSketch1 from '@/assets/images/projects/community-club/concept-sketch-1.jpg';
+import ccSketch2 from '@/assets/images/projects/community-club/concept-sketch-2.jpg';
+import ccForm from '@/assets/images/projects/community-club/form-develop.png';
+import ccPerspTop from '@/assets/images/projects/community-club/perspective-top.png';
+import ccPerspBottom from '@/assets/images/projects/community-club/perspective-bottom.png';
+import ccGround from '@/assets/images/projects/community-club/ground-plan.png';
+import ccUpper from '@/assets/images/projects/community-club/upper-plans.png';
+import ccBasement from '@/assets/images/projects/community-club/basement-plan.png';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, idx) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prevProject: projects[(idx - 1 + projects.length) % projects.length],
+      nextProject: projects[(idx + 1) % projects.length],
+      index: idx + 1,
+      total: projects.length,
+    },
+  }));
+}
+
+const { project, prevProject, nextProject, index, total } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+
+const flagshipDrawings = [
+  {
+    id: 'ground-plan',
+    label: 'Ground Floor Plan',
+    scale: 'NTS / Studio Sheet',
+    caption: 'Radial column axes anchoring the organic palette footprint, central planted atrium, core circulation, and southern entry plaza.',
+    image: fsPlan,
+    alt: 'Ground floor plan of the Flagship Store showing entry, exit, central atrium, staircases, lift, washrooms, and parking',
+    monochrome: true,
+    legend: [
+      { num: '1', label: 'Entry' },
+      { num: '2', label: 'Exit' },
+      { num: '3', label: 'Atrium' },
+      { num: '4', label: 'Main Staircase' },
+      { num: '5', label: 'Lift' },
+      { num: '6', label: 'Fire Exit Staircase' },
+      { num: '7', label: 'Washroom' },
+      { num: '8', label: 'Parking' },
+    ],
+  },
+  {
+    id: 'section-aa',
+    label: "Section AA'",
+    scale: 'Studio 317',
+    caption: 'Transverse section through the planted central atrium showing stacked ramped floor slabs and radial tensile canopy truss.',
+    image: fsSecAA,
+    alt: "Section AA' of the Flagship Store showing ramped slabs around a central tree atrium",
+    monochrome: true,
+  },
+  {
+    id: 'section-bb',
+    label: "Section BB'",
+    scale: 'Studio 317',
+    caption: 'Longitudinal section highlighting stepped overhangs, primary circulation stair core, and double-curved perimeter columns.',
+    image: fsSecBB,
+    alt: "Section BB' of the Flagship Store highlighting the stair core and flaring perimeter structure",
+    monochrome: true,
+  },
+  {
+    id: 'wall-sections',
+    label: 'Wall Sections',
+    scale: "1:125 = 1'-0\"",
+    caption: 'Detailed facade and roof-truss junction callouts resolving the tensile steel spider assembly against the perimeter slab.',
+    image: fsWall,
+    alt: 'Wall section details at scale 1:125 showing structural truss and slab junction',
+    monochrome: true,
+  },
+];
+
+const flagshipModels = [
+  {
+    id: 'physical',
+    label: 'Physical Model',
+    scale: '3/32" = 1\'-0"',
+    caption: 'Handcrafted architectural scale model demonstrating layered floor curves, landscaped site base, and tensile roof membrane.',
+    image: fsModel,
+    alt: 'Physical scale model photograph of the Flagship Store',
+  },
+  {
+    id: 'isometric',
+    label: 'Isometric Model',
+    scale: '3/32" = 1\'-0"',
+    caption: 'Isometric presentation board rendering showing site orientation, pedestrian forecourt, and canopy geometry.',
+    image: fsIso,
+    alt: 'Isometric model board view of the Flagship Store',
+  },
+];
+
+const clubProcessSteps = [
+  {
+    step: '01',
+    label: 'Site Context',
+    title: 'Purbachal Nursery Site & Microclimate',
+    description:
+      'Located within Purbachal (Sectors 12–14 context), the flat sandy site is surrounded by plant nurseries and borders a natural eastern waterbody that supports cooling and visual openness.',
+    images: [
+      {
+        src: ccSiteMap,
+        alt: 'Purbachal macro site map locating Site B and Site C beside Sectors 12, 13, and 14',
+        caption: 'Macro context plan — Purbachal sectors, approach road, and waterbody',
+        monochrome: true,
+      },
+      {
+        src: ccSiteContext,
+        alt: 'Immediate plot context showing surrounding roads, DESCO boundary, and existing tree canopy',
+        caption: 'Plot boundary, R/W widths (45.72 m & 16.46 m), and existing urban green edge',
+        monochrome: true,
+      },
+    ],
+  },
+  {
+    step: '02',
+    label: 'Concept Sketches',
+    title: 'Zoning, Nursery Paths & Airflow',
+    description:
+      'Early hand-drawn diagrams test entry/exit separation, auditorium vs. dining zoning, the retained waterbody, and diagonal breeze corridors opening from the south toward the east.',
+    images: [
+      {
+        src: ccSketch1,
+        alt: 'Initial hand-drawn architectural site zoning sketch showing auditorium, pond, outdoor court, and parking',
+        caption: 'Initial hand zoning diagram — auditorium, courtyard, pond, and nursery pathways',
+      },
+      {
+        src: ccSketch2,
+        alt: 'Overlay circulation and green buffer concept sketch over the site plan',
+        caption: 'Circulation, pedestrian flow, and landscape buffer overlay sketch',
+      },
+    ],
+  },
+  {
+    step: '03',
+    label: 'Form Development',
+    title: 'Massing Articulation to Fit Plot Shape',
+    description:
+      'Rather than one monolithic volume, programmatic bars split, slide, and bend to hug the diagonal eastern water edge — creating sheltered courts while leaving the southern flank permeable.',
+    images: [
+      {
+        src: ccForm,
+        alt: 'Three-stage form development diagram evolving rectangular blocks into an angled campus plan',
+        caption: 'Massing evolution — initial bars to final articulated water-facing campus',
+        monochrome: true,
+      },
+    ],
+  },
+  {
+    step: '04',
+    label: 'Exploded Axo',
+    title: 'Vertical Stacking & Wireframe Views',
+    description:
+      'Exploded axonometrics clarify structural slabs, the auditorium seating tier, landscaped courtyard void, and low-slung pavilion rooflines across both public and service wings.',
+    images: [
+      {
+        src: ccCoverAxo,
+        alt: 'Exploded axonometric line drawing of the Community Club & Event Center',
+        caption: 'Exploded structural and spatial axonometric (monochrome edition)',
+        monochrome: true,
+      },
+      {
+        src: ccPerspTop,
+        alt: 'Elevated wireframe isometric perspective of the entire Community Club & Event Center campus',
+        caption: 'Elevated wireframe perspective from the southern approach',
+        monochrome: true,
+      },
+    ],
+  },
+  {
+    step: '05',
+    label: 'Technical Plans',
+    title: 'Campus Ground, Upper & Basement Levels',
+    description:
+      'Scaled architectural plans coordinate auditorium seating, café/dining wings, management offices, lobby sequences, service access, and basement parking beneath the main blocks.',
+    images: [
+      {
+        src: ccGround,
+        alt: 'Ground floor plan at scale 1:200 showing campus buildings, central pond, and eastern waterbody',
+        caption: 'Ground Floor Plan (Scale 1:200) — full site layout & waterbody edge',
+        monochrome: true,
+      },
+      {
+        src: ccPerspBottom,
+        alt: 'Opposite wireframe perspective highlighting the auditorium entry canopy and louvered facade',
+        caption: 'Auditorium & community wing wireframe perspective',
+        monochrome: true,
+      },
+    ],
+  },
+];
+
+const clubPlans = [
+  {
+    id: 'ground',
+    label: 'Ground Plan',
+    scale: 'Scale 1:200',
+    caption: 'Master ground floor plan integrating main entry, auditorium lobby, café, dining wing, central pond, admin cluster, and eastern waterbody.',
+    image: ccGround,
+    alt: 'Ground floor plan of the Community Club & Event Center at scale 1:200',
+    monochrome: true,
+  },
+  {
+    id: 'upper',
+    label: '1st / 2nd / 3rd Plans',
+    scale: 'Scale 1:200',
+    caption: 'Upper level plans resolving auditorium tiered seating, double-height foyers, rooftop terraces, and angled bridge connections.',
+    image: ccUpper,
+    alt: 'First, second, and third floor plans of the Community Club & Event Center',
+    monochrome: true,
+  },
+  {
+    id: 'basement',
+    label: 'Basement Plan',
+    scale: 'Scale 1:200',
+    caption: 'Structured basement parking layouts positioned beneath the auditorium block and the angled waterfront dining wing.',
+    image: ccBasement,
+    alt: 'Basement parking plan at scale 1:200 for the Community Club & Event Center',
+    monochrome: true,
+  },
+];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  ogImage={data.coverImage?.src}
+>
+  <article>
+    <!-- Header Band -->
+    <section class="border-b border-rule pt-10 pb-12 md:pt-14 md:pb-14">
+      <div class="arch-container">
+        <div class="mb-8 flex items-center justify-between">
+          <a href="/projects" class="editorial-link meta-label text-ink">
+            <span aria-hidden="true">←</span>
+            <span>All Works</span>
+          </a>
+          <span class="meta-label text-ink-faint">
+            Sheet {data.sheetNo} · {String(index).padStart(2, '0')} / {String(total).padStart(2, '0')}
+          </span>
+        </div>
+
+        <div class="grid gap-8 md:grid-cols-12 md:items-end">
+          <div class="md:col-span-8">
+            <p class="meta-label mb-3 text-ink-faint">{data.studio} · {data.category}</p>
+            <h1 class="font-display text-[clamp(2.6rem,6vw,5rem)] leading-[0.96] font-normal text-ink">
+              {data.title}
+            </h1>
+          </div>
+          <p class="text-[15px] leading-relaxed text-ink-muted md:col-span-4">{data.summary}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Visual Band (tailored per project) -->
+    {project.id === 'flagship-store' && (
+      <section class="border-b border-rule py-12 md:py-16">
+        <div class="arch-container">
+          <DayNightSlider
+            dayImage={fsDay}
+            nightImage={fsNight}
+            dayAlt="Daytime 3D architectural render of the Flagship Store"
+            nightAlt="Nighttime illuminated 3D architectural render of the Flagship Store"
+          />
+        </div>
+      </section>
+    )}
+
+    {project.id === 'community-club-event-center' && (
+      <section class="border-b border-rule py-12 md:py-16">
+        <div class="arch-container">
+          <button
+            type="button"
+            class="group block w-full cursor-zoom-in overflow-hidden border border-rule bg-surface text-left"
+            data-lightbox-src={ccAerial.src}
+            data-lightbox-alt="Aerial 3D render of the Community Club & Event Center"
+            data-lightbox-caption="Community Club & Event Center — Aerial perspective showing courtyard pond and campus massing"
+          >
+            <div class="aspect-[16/10] max-h-[74vh] w-full overflow-hidden">
+              <Image
+                src={ccAerial}
+                alt="Aerial 3D render of the Community Club & Event Center"
+                widths={[800, 1280, 1800]}
+                sizes="100vw"
+                loading="eager"
+                fetchpriority="high"
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.015]"
+              />
+            </div>
+          </button>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="meta-label text-ink-faint">Fig. 01 — Aerial Campus Perspective</span>
+            <span class="meta-label text-ink-faint">Click plate to enlarge</span>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {project.id !== 'flagship-store' && project.id !== 'community-club-event-center' && (
+      <section class="border-b border-rule py-12 md:py-16">
+        <div class="arch-container">
+          {data.coverImage ? (
+            <button
+              type="button"
+              class="group block w-full cursor-zoom-in overflow-hidden border border-rule bg-surface text-left"
+              data-lightbox-src={data.coverImage.src}
+              data-lightbox-alt={data.coverAlt ?? data.title}
+              data-lightbox-caption={data.title}
+            >
+              <Image
+                src={data.coverImage}
+                alt={data.coverAlt ?? data.title}
+                widths={[800, 1280, 1800]}
+                sizes="100vw"
+                class="max-h-[72vh] w-full object-cover"
+              />
+            </button>
+          ) : (
+            <div class="flex min-h-[340px] flex-col items-center justify-center border border-dashed border-rule-strong bg-surface/60 p-10 text-center">
+              <span class="meta-label text-ink-faint">Sheet {data.sheetNo} · Reserved</span>
+              <p class="mt-3 max-w-md font-display text-3xl italic text-ink-muted">
+                {data.upcomingNote ?? 'Documentation coming soon.'}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- Spec Ledger + Statement -->
+    <section class="border-b border-rule py-16 md:py-20">
+      <div class="arch-container">
+        <div class="grid gap-12 md:grid-cols-12">
+          <aside class="md:col-span-4">
+            <p class="meta-label mb-4 text-ink-faint">Sheet Data</p>
+            <dl class="divide-y divide-rule border-t border-b border-rule">
+              {data.specs.map((spec) => (
+                <div class="flex items-baseline justify-between gap-4 py-3">
+                  <dt class="meta-label text-ink-faint">{spec.label}</dt>
+                  <dd class="text-right text-sm text-ink">{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {data.tags.length > 0 && (
+              <div class="mt-7">
+                <p class="meta-label mb-3 text-ink-faint">Keywords</p>
+                <div class="flex flex-wrap gap-2">
+                  {data.tags.map((tag) => (
+                    <span class="border border-rule bg-surface px-2.5 py-1 text-xs text-ink-soft">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+
+          <div class="md:col-span-7 md:col-start-6">
+            <p class="meta-label mb-5 text-ink-faint">Concept Statement</p>
+            <div class="space-y-5 text-[16px] leading-[1.78] text-ink-muted [&>p:first-of-type]:font-display [&>p:first-of-type]:text-[1.45rem] [&>p:first-of-type]:leading-[1.45] [&>p:first-of-type]:text-ink [&_strong]:font-medium [&_strong]:text-ink">
+              <Content />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship Store Interactive Modules -->
+    {project.id === 'flagship-store' && (
+      <>
+        <section class="border-b border-rule bg-surface/40 py-16 md:py-20">
+          <div class="arch-container">
+            <DrawingSwitcher
+              groupId="flagship-models"
+              title="Scale Model Studies"
+              items={flagshipModels}
+            />
+          </div>
+        </section>
+
+        <section class="py-16 md:py-20">
+          <div class="arch-container">
+            <DrawingSwitcher
+              groupId="flagship-drawings"
+              title="Plans, Sections & Details"
+              items={flagshipDrawings}
+            />
+          </div>
+        </section>
+      </>
+    )}
+
+    <!-- Community Club Interactive Modules -->
+    {project.id === 'community-club-event-center' && (
+      <>
+        <section class="border-b border-rule bg-surface/40 py-16 md:py-20">
+          <div class="arch-container">
+            <SiteMetricsChart />
+          </div>
+        </section>
+
+        <section class="border-b border-rule py-16 md:py-20">
+          <div class="arch-container">
+            <ProcessStepper steps={clubProcessSteps} />
+          </div>
+        </section>
+
+        <section class="py-16 md:py-20">
+          <div class="arch-container">
+            <DrawingSwitcher
+              groupId="club-plans"
+              title="Technical Floor Plans"
+              items={clubPlans}
+            />
+          </div>
+        </section>
+      </>
+    )}
+
+    <!-- Prev / Next Sheet Navigation -->
+    <nav class="border-t border-rule bg-surface/60" aria-label="Adjacent studio sheets">
+      <div class="arch-container grid divide-y divide-rule md:grid-cols-2 md:divide-x md:divide-y-0">
+        <a
+          href={`/projects/${prevProject.id}`}
+          class="group flex flex-col gap-1.5 py-10 md:py-12 md:pr-10"
+        >
+          <span class="meta-label text-ink-faint">← Previous · {prevProject.data.sheetNo}</span>
+          <span class="font-display text-3xl font-normal text-ink transition-transform duration-300 group-hover:-translate-x-1">
+            {prevProject.data.title}
+          </span>
+        </a>
+
+        <a
+          href={`/projects/${nextProject.id}`}
+          class="group flex flex-col items-start gap-1.5 py-10 md:items-end md:py-12 md:pl-10 md:text-right"
+        >
+          <span class="meta-label text-ink-faint">{nextProject.data.sheetNo} · Next →</span>
+          <span class="font-display text-3xl font-normal text-ink transition-transform duration-300 group-hover:translate-x-1">
+            {nextProject.data.title}
+          </span>
+        </a>
+      </div>
+    </nav>
+  </article>
+
+  <Lightbox />
+</BaseLayout>

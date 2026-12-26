@@ -1,0 +1,221 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { PROFILE } from '@/data/profile';
+
+const hasDirectLinks = Boolean(PROFILE.contact.email || PROFILE.contact.phone || PROFILE.socials.length);
+---
+
+<BaseLayout
+  title="Contact"
+  description={`Academic and internship inquiries for ${PROFILE.name}.`}
+>
+  <section class="border-b border-rule pt-14 pb-14 md:pt-20 md:pb-16">
+    <div class="arch-container">
+      <div class="grid gap-8 md:grid-cols-12 md:items-end">
+        <div class="md:col-span-8">
+          <p class="meta-label mb-3 text-ink-faint">Inquiries</p>
+          <h1 class="font-display text-[clamp(2.8rem,6vw,4.8rem)] leading-[0.98] font-normal text-ink">
+            Contact
+          </h1>
+        </div>
+        <p class="text-[15px] leading-relaxed text-ink-muted md:col-span-4">
+          {PROFILE.contact.availability}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24">
+    <div class="arch-container">
+      <div class="grid gap-14 md:grid-cols-12">
+        <!-- Academic Location & Configured Links -->
+        <div class="space-y-8 md:col-span-5">
+          <div class="border-b border-rule pb-6">
+            <p class="meta-label mb-2 text-ink-faint">Institution</p>
+            <p class="font-display text-2xl text-ink">{PROFILE.institution}</p>
+            <p class="mt-1 text-sm text-ink-muted">{PROFILE.department} · {PROFILE.location}</p>
+          </div>
+
+          {PROFILE.contact.email && (
+            <div class="border-b border-rule pb-6">
+              <p class="meta-label mb-2 text-ink-faint">Email</p>
+              <a
+                href={`mailto:${PROFILE.contact.email}`}
+                class="editorial-link font-display text-3xl text-ink"
+              >
+                {PROFILE.contact.email}
+              </a>
+            </div>
+          )}
+
+          {PROFILE.contact.phone && (
+            <div class="border-b border-rule pb-6">
+              <p class="meta-label mb-2 text-ink-faint">Telephone</p>
+              <a href={`tel:${PROFILE.contact.phone.replace(/\s+/g, '')}`} class="text-lg text-ink">
+                {PROFILE.contact.phone}
+              </a>
+            </div>
+          )}
+
+          {PROFILE.socials.length > 0 && (
+            <div class="border-b border-rule pb-6">
+              <p class="meta-label mb-3 text-ink-faint">Links</p>
+              <ul class="flex flex-wrap gap-5 text-sm text-ink">
+                {PROFILE.socials.map((s) => (
+                  <li>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" class="editorial-link">
+                      {s.label} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {!hasDirectLinks && (
+            <div class="border border-dashed border-rule-strong bg-surface/60 p-5">
+              <p class="meta-label text-ink">Configuration Pending</p>
+              <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+                Direct email, phone, and social profiles can be added anytime inside{' '}
+                <code class="font-mono-tech text-xs text-ink">src/data/profile.ts</code> and will
+                appear here automatically.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <!-- Zero-Backend Inquiry Brief -->
+        <div class="md:col-span-6 md:col-start-7">
+          <p class="meta-label mb-6 text-ink-faint">Send a Brief</p>
+
+          <form
+            id="inquiry-form"
+            data-endpoint={PROFILE.contact.formEndpoint}
+            data-email={PROFILE.contact.email}
+            class="space-y-6"
+          >
+            <div class="grid gap-6 sm:grid-cols-2">
+              <label class="block">
+                <span class="meta-label mb-2 block text-ink-faint">Name *</span>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  autocomplete="name"
+                  placeholder="Your name"
+                  class="w-full border-b border-rule-strong bg-transparent py-2.5 text-[15px] text-ink placeholder:text-ink-faint/70 focus:border-ink focus:outline-none"
+                />
+              </label>
+
+              <label class="block">
+                <span class="meta-label mb-2 block text-ink-faint">Email *</span>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  class="w-full border-b border-rule-strong bg-transparent py-2.5 text-[15px] text-ink placeholder:text-ink-faint/70 focus:border-ink focus:outline-none"
+                />
+              </label>
+            </div>
+
+            <label class="block">
+              <span class="meta-label mb-2 block text-ink-faint">Subject</span>
+              <input
+                type="text"
+                name="subject"
+                placeholder="Internship / Collaboration / Academic Inquiry"
+                class="w-full border-b border-rule-strong bg-transparent py-2.5 text-[15px] text-ink placeholder:text-ink-faint/70 focus:border-ink focus:outline-none"
+              />
+            </label>
+
+            <label class="block">
+              <span class="meta-label mb-2 block text-ink-faint">Message *</span>
+              <textarea
+                name="message"
+                required
+                rows="5"
+                placeholder="Share a brief note regarding your inquiry."
+                class="w-full resize-y border-b border-rule-strong bg-transparent py-2.5 text-[15px] leading-relaxed text-ink placeholder:text-ink-faint/70 focus:border-ink focus:outline-none"
+              ></textarea>
+            </label>
+
+            <button
+              type="submit"
+              class="meta-label cursor-pointer border border-ink bg-ink px-7 py-3.5 text-canvas transition-colors hover:bg-canvas hover:text-ink"
+            >
+              {PROFILE.contact.formEndpoint ? 'Send Message →' : 'Prepare Inquiry Draft →'}
+            </button>
+
+            <div
+              id="inquiry-status"
+              role="status"
+              aria-live="polite"
+              class="hidden border border-rule bg-surface p-4 text-sm text-ink-muted"
+            ></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initContactForm() {
+    const form = document.getElementById('inquiry-form') as HTMLFormElement | null;
+    const status = document.getElementById('inquiry-status');
+    if (!form || !status) return;
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const endpoint = form.dataset.endpoint || '';
+      const toEmail = form.dataset.email || '';
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const subject = String(data.get('subject') || 'Architecture Portfolio Inquiry').trim();
+      const message = String(data.get('message') || '').trim();
+
+      if (endpoint) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: data,
+          });
+          if (!res.ok) throw new Error();
+          status.textContent = 'Thank you. Your message has been sent.';
+          status.classList.remove('hidden');
+          form.reset();
+        } catch {
+          status.textContent = 'Unable to send automatically right now. Please try again later.';
+          status.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (toEmail) {
+        window.location.href = `mailto:${toEmail}?subject=${encodeURIComponent(
+          subject
+        )}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`;
+        status.textContent = `Opening your email client addressed to ${toEmail}.`;
+      } else {
+        try {
+          await navigator.clipboard.writeText(
+            `Subject: ${subject}\nName: ${name}\nEmail: ${email}\n\n${message}`
+          );
+          status.textContent =
+            'Inquiry copied to clipboard. Contact email has not yet been configured in src/data/profile.ts.';
+        } catch {
+          status.textContent =
+            'Contact email has not yet been configured in src/data/profile.ts.';
+        }
+      }
+      status.classList.remove('hidden');
+    };
+  }
+
+  initContactForm();
+  document.addEventListener('astro:page-load', initContactForm);
+</script>

@@ -1,0 +1,122 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { PROFILE } from '@/data/profile';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const {
+  title,
+  description = PROFILE.tagline,
+  ogImage,
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${PROFILE.name}` : `${PROFILE.name} — Architecture Portfolio`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://example.vercel.app');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, canonicalUrl.origin).href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Restore Drafting Grid state before paint to prevent flash -->
+    <script is:inline>
+      try {
+        if (localStorage.getItem('nfr-drafting-grid') === 'on') {
+          document.documentElement.classList.add('drafting-grid');
+        }
+      } catch {}
+    </script>
+
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-screen flex-col bg-canvas text-ink antialiased">
+    <!-- Module #6: Fixed subtle drafting grid overlay -->
+    <div id="drafting-grid-overlay" aria-hidden="true"></div>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-xs focus:tracking-widest focus:text-canvas focus:uppercase"
+    >
+      Skip to content
+    </a>
+
+    <Header />
+
+    <main id="main-content" class="relative z-10 flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      function initReveals() {
+        const els = document.querySelectorAll<HTMLElement>('.reveal');
+        if (!els.length) return;
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          els.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -5% 0px', threshold: 0.04 }
+        );
+
+        els.forEach((el) => {
+          if (el.getBoundingClientRect().top < window.innerHeight * 0.96) {
+            el.classList.add('is-visible');
+          } else {
+            observer.observe(el);
+          }
+        });
+      }
+
+      initReveals();
+      document.addEventListener('astro:page-load', initReveals);
+      document.addEventListener('astro:after-swap', () => {
+        try {
+          if (localStorage.getItem('nfr-drafting-grid') === 'on') {
+            document.documentElement.classList.add('drafting-grid');
+          }
+        } catch {}
+      });
+    </script>
+  </body>
+</html>
